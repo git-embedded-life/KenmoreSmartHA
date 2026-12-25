@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Kenmore Smart",
+        "description": "Choose how to authenticate with Kenmore Smart.",
+        "menu_options": {
+          "credentials": "Sign in with email and password",
+          "tokens": "Use existing SmartCloud tokens"
+        }
+      },
+      "credentials": {
+        "title": "Kenmore Smart Sign In",
+        "description": "Enter your Kenmore Smart account credentials. If login requires a reCAPTCHA token, open {recaptcha_url} in your browser, complete the challenge, and paste the token below. After initial setup, tokens refresh automatically without reCAPTCHA.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "auth_source": "Auth source (SSO or LWA for Amazon)",
+          "recaptcha_token": "reCAPTCHA token (optional)",
+          "scan_interval": "Polling interval (seconds)",
+          "include_all_devices": "Include non-laundry appliances"
+        }
+      },
+      "tokens": {
+        "title": "Kenmore Smart Tokens",
+        "description": "Provide a refresh token (recommended so Home Assistant renews your session automatically) or an auth token.",
+        "data": {
+          "email": "Email",
+          "auth_source": "Auth source (SSO or LWA for Amazon)",
+          "refresh_token": "Refresh token",
+          "auth_token": "Auth token",
+          "scan_interval": "Polling interval (seconds)",
+          "include_all_devices": "Include non-laundry appliances"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Kenmore Smart",
+        "description": "Your Kenmore Smart session for {email} expired. Enter your password (and a reCAPTCHA token from {recaptcha_url} if required).",
+        "data": {
+          "password": "Password",
+          "recaptcha_token": "reCAPTCHA token (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Authentication failed. Check your email/password, or complete the reCAPTCHA at https://smartcloud.kenmoresmart.com/recaptcha/ and include the token.",
+      "recaptcha_required": "Kenmore requires a reCAPTCHA token. Complete the challenge in your browser and paste the token.",
+      "missing_token": "Enter a refresh token or auth token.",
+      "cannot_connect": "Unable to connect to Kenmore SmartCloud.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Kenmore Smart account is already configured.",
+      "reauth_successful": "Reauthentication succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kenmore Smart Options",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "include_all_devices": "Include non-laundry appliances"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": { "name": "State" },
+      "cycle_state": { "name": "Cycle state" },
+      "cycle_name": { "name": "Cycle name" },
+      "time_remaining": { "name": "Time remaining" },
+      "total_cycles": { "name": "Total cycles completed" },
+      "error_code": { "name": "Error code" },
+      "air_flow_status": { "name": "Air flow status" }
+    },
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "error": { "name": "Error" },
+      "control_lock": { "name": "Control lock" },
+      "remote_start": { "name": "Remote start" },
+      "clean_washer_needed": { "name": "Clean washer needed" }
+    }
+  }
+}

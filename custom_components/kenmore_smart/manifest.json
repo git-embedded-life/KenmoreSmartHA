@@ -1,0 +1,11 @@
+{
+  "domain": "kenmore_smart",
+  "name": "Kenmore Smart",
+  "codeowners": ["@git-embedded-life"],
+  "config_flow": true,
+  "documentation": "https://github.com/git-embedded-life/kenmore-smart-ha",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/git-embedded-life/kenmore-smart-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
