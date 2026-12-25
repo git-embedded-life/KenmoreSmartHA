@@ -32,7 +32,7 @@ Each washer and dryer appears as its own Home Assistant device with:
 1. In Home Assistant, go to **Settings → Marketplace**.
 2. Choose **Add from link** and enter:
    ```
-   https://github.com/git-embedded-life/kenmore-smart-ha
+   https://github.com/git-embedded-life/KenmoreSmartHA
    ```
 3. Install **Kenmore Smart** and restart Home Assistant.
 4. Go to **Settings → Devices & Services → Add Integration → Kenmore Smart**.

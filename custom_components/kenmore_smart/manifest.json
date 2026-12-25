@@ -3,9 +3,9 @@
   "name": "Kenmore Smart",
   "codeowners": ["@git-embedded-life"],
   "config_flow": true,
-  "documentation": "https://github.com/git-embedded-life/kenmore-smart-ha",
+  "documentation": "https://github.com/git-embedded-life/KenmoreSmartHA",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/git-embedded-life/kenmore-smart-ha/issues",
+  "issue_tracker": "https://github.com/git-embedded-life/KenmoreSmartHA/issues",
   "requirements": [],
   "version": "1.0.0"
 }
