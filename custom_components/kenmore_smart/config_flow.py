@@ -36,10 +36,22 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     MIN_SCAN_INTERVAL,
+    RECAPTCHA_SITE_KEY,
     RECAPTCHA_URL,
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _clean_recaptcha_token(raw: str | None) -> str | None:
+    """Trim whitespace and strip accidentally pasted DevTools console prefixes."""
+    if not raw:
+        return None
+    cleaned = raw.strip()
+    for marker in ("KENMORE_RECAPTCHA_TOKEN=", "RECAPTCHA_TOKEN="):
+        if marker in cleaned:
+            cleaned = cleaned.split(marker, 1)[1].strip()
+    return cleaned or None
 
 _AUTH_SOURCE_SELECTOR = SelectSelector(
     SelectSelectorConfig(
@@ -71,7 +83,7 @@ class KenmoreSmartConfigFlow(ConfigFlow, domain=DOMAIN):
             email = user_input[CONF_EMAIL].strip()
             password = user_input[CONF_PASSWORD]
             auth_source = user_input.get(CONF_AUTH_SOURCE, DEFAULT_AUTH_SOURCE)
-            recaptcha_token = (user_input.get(CONF_RECAPTCHA_TOKEN) or "").strip() or None
+            recaptcha_token = _clean_recaptcha_token(user_input.get(CONF_RECAPTCHA_TOKEN))
             android_id = secrets.token_hex(8)
 
             client = KenmoreSmartClient(async_get_clientsession(self.hass))
@@ -136,7 +148,10 @@ class KenmoreSmartConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="credentials",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"recaptcha_url": RECAPTCHA_URL},
+            description_placeholders={
+                "recaptcha_url": RECAPTCHA_URL,
+                "recaptcha_site_key": RECAPTCHA_SITE_KEY,
+            },
         )
 
     async def async_step_tokens(
@@ -237,7 +252,7 @@ class KenmoreSmartConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             password = user_input[CONF_PASSWORD]
-            recaptcha_token = (user_input.get(CONF_RECAPTCHA_TOKEN) or "").strip() or None
+            recaptcha_token = _clean_recaptcha_token(user_input.get(CONF_RECAPTCHA_TOKEN))
             client = KenmoreSmartClient(async_get_clientsession(self.hass))
             try:
                 auth_resp = await client.authenticate(email, password, recaptcha_token)
@@ -278,7 +293,11 @@ class KenmoreSmartConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=errors,
-            description_placeholders={"email": email, "recaptcha_url": RECAPTCHA_URL},
+            description_placeholders={
+                "email": email,
+                "recaptcha_url": RECAPTCHA_URL,
+                "recaptcha_site_key": RECAPTCHA_SITE_KEY,
+            },
         )
 
     @staticmethod

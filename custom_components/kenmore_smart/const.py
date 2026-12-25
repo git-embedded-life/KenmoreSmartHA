@@ -9,6 +9,7 @@ SMARTCLOUD_BASE_URL = "https://smartcloud.kenmoresmart.com/"
 AYLA_BASE_URL = "https://ads-field.aylanetworks.com/"
 AFERO_BASE_URL = "https://api.afero.io/"
 RECAPTCHA_URL = "https://smartcloud.kenmoresmart.com/recaptcha/"
+RECAPTCHA_SITE_KEY = "6LeaL1kUAAAAAGLeunb23TfieuR2wGGdg1wgS5yU"
 
 AUTH_HEADER_DEFAULT = "AFCUACMDANDROID"
 AUTH_HEADER_MULTIPROVIDER = "AFCUACMDMANDROID"

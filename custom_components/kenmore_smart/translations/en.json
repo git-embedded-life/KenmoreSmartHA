@@ -11,12 +11,12 @@
       },
       "credentials": {
         "title": "Kenmore Smart Sign In",
-        "description": "Enter your Kenmore Smart account credentials. If login requires a reCAPTCHA token, open {recaptcha_url} in your browser, complete the challenge, and paste the token below. After initial setup, tokens refresh automatically without reCAPTCHA.",
+        "description": "Enter your Kenmore Smart account credentials. Kenmore's login API requires a single-use reCAPTCHA token (valid for ~2 minutes). The page stays blank in a normal browser until initialized via DevTools:\n\n1. Open {recaptcha_url} in a desktop browser (ignore any `favicon.ico` 403 error).\n2. Open **DevTools → Console** (`F12` or `Ctrl+Shift+J` / `Cmd+Opt+J`).\n3. Paste and run both lines together:\n```\nwindow.android = {{ token: t => console.log(\"RECAPTCHA_TOKEN=\" + t), error: e => console.error(e), isDarkMode: () => false }};\naddTrackerButton('{recaptcha_site_key}');\n```\n4. Complete the checkbox/challenge that appears.\n5. Copy the token printed after `RECAPTCHA_TOKEN=` and paste it below right away.\n\nAfter initial setup, Home Assistant refreshes tokens automatically (~1 year refresh token) with no reCAPTCHA required.",
         "data": {
           "email": "Email",
           "password": "Password",
           "auth_source": "Auth source (SSO or LWA for Amazon)",
-          "recaptcha_token": "reCAPTCHA token (optional)",
+          "recaptcha_token": "reCAPTCHA token",
           "scan_interval": "Polling interval (seconds)",
           "include_all_devices": "Include non-laundry appliances"
         }
@@ -35,10 +35,10 @@
       },
       "reauth_confirm": {
         "title": "Reauthenticate Kenmore Smart",
-        "description": "Your Kenmore Smart session for {email} expired. Enter your password (and a reCAPTCHA token from {recaptcha_url} if required).",
+        "description": "Your Kenmore Smart session for {email} expired. Enter your password and a fresh single-use reCAPTCHA token (valid ~2 minutes):\n\n1. Open {recaptcha_url} in a desktop browser (ignore any `favicon.ico` 403 error).\n2. Open **DevTools → Console** and run:\n```\nwindow.android = {{ token: t => console.log(\"RECAPTCHA_TOKEN=\" + t), error: e => console.error(e), isDarkMode: () => false }};\naddTrackerButton('{recaptcha_site_key}');\n```\n3. Complete the checkbox/challenge and paste the token printed after `RECAPTCHA_TOKEN=` below.",
         "data": {
           "password": "Password",
-          "recaptcha_token": "reCAPTCHA token (optional)"
+          "recaptcha_token": "reCAPTCHA token"
         }
       }
     },
