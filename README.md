@@ -29,11 +29,13 @@ Each washer and dryer appears as its own Home Assistant device with:
 
 ## Install via Home Assistant Marketplace
 
-1. Create a **public** GitHub repository from this `kenmore-smart-ha` folder at `https://github.com/git-embedded-life/kenmore-smart-ha` and create a release tagged `1.0.0` (matching `version` in `manifest.json`).
-2. In Home Assistant, go to **Settings → Marketplace**.
-3. Add your repository using **Add from link** (`https://github.com/git-embedded-life/kenmore-smart-ha`).
-4. Install **Kenmore Smart** and restart Home Assistant.
-5. Go to **Settings → Devices & Services → Add Integration → Kenmore Smart**.
+1. In Home Assistant, go to **Settings → Marketplace**.
+2. Choose **Add from link** and enter:
+   ```
+   https://github.com/git-embedded-life/kenmore-smart-ha
+   ```
+3. Install **Kenmore Smart** and restart Home Assistant.
+4. Go to **Settings → Devices & Services → Add Integration → Kenmore Smart**.
 
 ### Manual Install (Alternative)
 
