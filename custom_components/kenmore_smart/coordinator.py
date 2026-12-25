@@ -52,6 +52,7 @@ class KenmoreSmartCoordinator(DataUpdateCoordinator[dict[str, ApplianceStatus]])
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.client = KenmoreSmartClient(async_get_clientsession(hass))
+        self._warned_providers: set[str] = set()
         scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
@@ -125,34 +126,66 @@ class KenmoreSmartCoordinator(DataUpdateCoordinator[dict[str, ApplianceStatus]])
 
     async def _poll_all(self, data: dict[str, Any], include_all: bool) -> dict[str, ApplianceStatus]:
         appliances: dict[str, ApplianceStatus] = {}
+        attempted = 0
+        succeeded = 0
+        last_error: KenmoreApiError | None = None
 
         ayla_token = data.get(CONF_AYLA_ACCESS_TOKEN)
         if ayla_token:
-            for item in await self.client.get_ayla_devices(ayla_token):
-                dev = item.get("device") if isinstance(item, dict) else None
-                if not isinstance(dev, dict):
-                    continue
-                dtype = str(dev.get("oem_model") or dev.get("model") or "")
-                kind = classify_device(dtype)
-                if not include_all and kind not in ("washer", "dryer"):
-                    continue
-                dsn = str(dev.get("dsn") or "")
-                if not dsn:
-                    continue
-                props = await self.client.get_ayla_properties(dsn, ayla_token)
-                appliances[dsn] = parse_ayla_device(dev, props)
+            attempted += 1
+            try:
+                for item in await self.client.get_ayla_devices(ayla_token):
+                    dev = item.get("device") if isinstance(item, dict) else None
+                    if not isinstance(dev, dict):
+                        continue
+                    dtype = str(dev.get("oem_model") or dev.get("model") or "")
+                    kind = classify_device(dtype)
+                    if not include_all and kind not in ("washer", "dryer"):
+                        continue
+                    dsn = str(dev.get("dsn") or "")
+                    if not dsn:
+                        continue
+                    props = await self.client.get_ayla_properties(dsn, ayla_token)
+                    appliances[dsn] = parse_ayla_device(dev, props)
+                succeeded += 1
+                self._warned_providers.discard("Ayla")
+            except KenmoreAuthError:
+                raise
+            except KenmoreApiError as err:
+                last_error = err
+                if "Ayla" not in self._warned_providers:
+                    _LOGGER.warning("Unable to poll Ayla devices: %s", err)
+                    self._warned_providers.add("Ayla")
+                else:
+                    _LOGGER.debug("Ayla polling still failing: %s", err)
 
         afero_token = data.get(CONF_AFERO_ACCESS_TOKEN)
         afero_acct = data.get(CONF_AFERO_ACCOUNT_ID)
         if afero_token and afero_acct:
-            for dev in await self.client.get_afero_devices(afero_token, afero_acct):
-                if not isinstance(dev, dict):
-                    continue
-                parsed = parse_afero_device(dev)
-                if not include_all and parsed.kind not in ("washer", "dryer"):
-                    continue
-                if parsed.mtom_id:
-                    appliances[parsed.mtom_id] = parsed
+            attempted += 1
+            try:
+                for dev in await self.client.get_afero_devices(afero_token, afero_acct):
+                    if not isinstance(dev, dict):
+                        continue
+                    parsed = parse_afero_device(dev)
+                    if not include_all and parsed.kind not in ("washer", "dryer"):
+                        continue
+                    if parsed.mtom_id:
+                        appliances[parsed.mtom_id] = parsed
+                succeeded += 1
+                self._warned_providers.discard("Afero")
+            except KenmoreAuthError:
+                raise
+            except KenmoreApiError as err:
+                last_error = err
+                if "Afero" not in self._warned_providers:
+                    _LOGGER.warning("Unable to poll Afero devices: %s", err)
+                    self._warned_providers.add("Afero")
+                else:
+                    _LOGGER.debug("Afero polling still failing: %s", err)
+
+        if attempted > 0 and succeeded == 0 and last_error is not None:
+            raise last_error
 
         return appliances
 
